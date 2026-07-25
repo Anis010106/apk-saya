@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Tebak Gambar Anak!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Gaya dasar dan latar belakang modern */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            color: #4a4a4a;
+        }
+
+        /* Container utama dengan efek glassmorphism */
+        .game-container {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        /* --- FITUR PROFIL & PENGATURAN --- */
+        .profile-box {
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        input#player-name {
+            width: 80%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input#player-name:focus {
+            border-color: #4facfe;
+        }
+
+        /* Tombol Suara Mengambang */
+        #sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+
+        #sound-toggle:active {
+            transform: scale(0.9);
+        }
+
+        /* --- LAYAR MENU UTAMA --- */
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        button.cat-btn {
+            background: #ffffff;
+            color: #2c3e50;
+            border: 2px solid #e0e0e0;
+            padding: 15px 10px;
+            font-size: 16px;
+            font-weight: 800;
+            font-family: inherit;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 0 #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        button.cat-btn span {
+            font-size: 32px;
+        }
+
+        button.cat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #d1d1d1;
+            border-color: #d1d1d1;
+        }
+
+        button.cat-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #e0e0e0;
+        }
+
+        /* --- LAYAR PERMAINAN --- */
+        .header-game {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        #back-btn {
+            background: #ff7675;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 16px;
+            font-weight: 800;
+            font-family: inherit;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d63031;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        #back-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #d63031;
+        }
+
+        .progress-container {
+            flex-grow: 1;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .image-box {
+            font-size: 110px;
+            margin: 5px 0 20px 0;
+            display: inline-block;
+            animation: float 3.5s ease-in-out infinite;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button.option-btn {
+            background: #ffffff;
+            color: #4a4a4a;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 800;
+            font-family: inherit;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 0 #e0e0e0;
+        }
+
+        button.option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #d1d1d1;
+        }
+
+        button.option-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #e0e0e0;
+        }
+
+        button.option-btn.btn-correct { background: #2ecc71; color: white; border-color: #27ae60; box-shadow: 0 6px 0 #27ae60; }
+        button.option-btn.btn-wrong { background: #e74c3c; color: white; border-color: #c0392b; box-shadow: 0 6px 0 #c0392b; }
+        button.option-btn:disabled { cursor: not-allowed; opacity: 0.9; }
+
+        .feedback {
+            font-size: 20px;
+            font-weight: 800;
+            min-height: 30px;
+            margin-bottom: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feedback.show { opacity: 1; }
+        .correct-text { color: #27ae60; animation: pop 0.5s; }
+        .wrong-text { color: #c0392b; animation: shake 0.5s; }
+
+        @keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+        #next-btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: 800;
+            font-family: inherit;
+            border-radius: 14px;
+            cursor: pointer;
+            display: none;
+            margin: 0 auto;
+            box-shadow: 0 6px 0 #3bade1;
+            transition: all 0.2s;
+        }
+        
+        #next-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #3bade1; }
+        .hidden { display: none !important; }
+        #greeting-text { color: #8e44ad; font-size: 16px; margin-bottom: 10px; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+    <!-- Musik Latar (BGM) -->
+    <audio id="bg-music" loop>
+        <!-- Menggunakan musik ceria royalty-free dari CDN -->
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/24/audio_3d3ba9e6ab.mp3?filename=fun-kids-playful-comic-cute-carefree-music-112095.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="game-container">
+        
+        <!-- Tombol Suara Global -->
+        <button id="sound-toggle" title="Matikan/Nyalakan Musik">🔇</button>
+
+        <!-- LAYAR MENU UTAMA -->
+        <div id="menu-screen">
+            <h1>Tebak Gambar!</h1>
+            
+            <div class="profile-box">
+                <input type="text" id="player-name" placeholder="Siapa namamu? (Opsional)" autocomplete="off">
+            </div>
+
+            <p style="margin: 0; color: #7f8c8d;">Pilih kategori untuk bermain:</p>
+            <div class="category-grid">
+                <button class="cat-btn" data-kategori="hewan"><span>🐶</span> Hewan</button>
+                <button class="cat-btn" data-kategori="tumbuhan"><span>🌳</span> Tumbuhan</button>
+                <button class="cat-btn" data-kategori="warna"><span>🎨</span> Warna</button>
+                <button class="cat-btn" data-kategori="benda"><span>🎒</span> Benda</button>
+            </div>
+        </div>
+
+        <!-- LAYAR PERMAINAN -->
+        <div id="game-screen" class="hidden">
+            <div class="header-game">
+                <button id="back-btn">⬅ Kembali</button>
+                <div class="progress-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+            </div>
+            
+            <!-- Elemen sapaan profil -->
+            <div id="greeting-text">Ayo tebak, Sobat!</div>
+            <h1 id="judul-kategori" style="font-size: 22px;">Kategori</h1>
+            
+            <div id="image-box" class="image-box">❓</div>
+            <div id="options" class="options"></div>
+            <div id="feedback" class="feedback"></div>
+            <button id="next-btn">Selanjutnya ➔</button>
+        </div>
+
+    </div>
+
+    <script>
+        const databaseSoal = {
+            hewan: [
+                { gambar: "🐶", jawabanBenar: "Anjing", pilihan: ["Kucing", "Anjing", "Sapi", "Kelinci"] },
+                { gambar: "🐘", jawabanBenar: "Gajah", pilihan: ["Gajah", "Harimau", "Singa", "Jerapah"] },
+                { gambar: "🐔", jawabanBenar: "Ayam", pilihan: ["Bebek", "Burung", "Ayam", "Angsa"] },
+                { gambar: "🐒", jawabanBenar: "Monyet", pilihan: ["Gorila", "Monyet", "Beruang", "Katak"] },
+                { gambar: "🐟", jawabanBenar: "Ikan", pilihan: ["Hiu", "Paus", "Lumba", "Ikan"] }
+            ],
+            tumbuhan: [
+                { gambar: "🌳", jawabanBenar: "Pohon", pilihan: ["Bunga", "Rumput", "Pohon", "Daun"] },
+                { gambar: "🌻", jawabanBenar: "Bunga", pilihan: ["Jamur", "Bunga", "Kaktus", "Pohon"] },
+                { gambar: "🌵", jawabanBenar: "Kaktus", pilihan: ["Kaktus", "Rumput", "Daun", "Bunga"] },
+                { gambar: "🍄", jawabanBenar: "Jamur", pilihan: ["Batu", "Jamur", "Sayur", "Buah"] },
+                { gambar: "🍀", jawabanBenar: "Daun", pilihan: ["Pohon", "Bunga", "Akar", "Daun"] }
+            ],
+            warna: [
+                { gambar: "🔴", jawabanBenar: "Merah", pilihan: ["Biru", "Kuning", "Merah", "Hijau"] },
+                { gambar: "🔵", jawabanBenar: "Biru", pilihan: ["Hitam", "Biru", "Putih", "Ungu"] },
+                { gambar: "🟡", jawabanBenar: "Kuning", pilihan: ["Kuning", "Merah", "Hijau", "Coklat"] },
+                { gambar: "🟢", jawabanBenar: "Hijau", pilihan: ["Biru", "Hijau", "Hitam", "Putih"] },
+                { gambar: "⚫", jawabanBenar: "Hitam", pilihan: ["Abu-abu", "Putih", "Hitam", "Coklat"] }
+            ],
+            benda: [
+                { gambar: "🚗", jawabanBenar: "Mobil", pilihan: ["Motor", "Sepeda", "Mobil", "Kereta"] },
+                { gambar: "📖", jawabanBenar: "Buku", pilihan: ["Kertas", "Pensil", "Buku", "Meja"] },
+                { gambar: "👟", jawabanBenar: "Sepatu", pilihan: ["Sandal", "Topi", "Sepatu", "Baju"] },
+                { gambar: "⌚", jawabanBenar: "Jam Tangan", pilihan: ["Cincin", "Jam Tangan", "Gelang", "Kacamata"] },
+                { gambar: "☂️", jawabanBenar: "Payung", pilihan: ["Tongkat", "Payung", "Jas Hujan", "Topi"] }
+            ]
+        };
+
+        class GameTebakGambar {
+            constructor(database) {
+                this.database = database;
+                this.soalAktif = [];
+                this.indeksSaatIni = 0;
+                this.skor = 0;
+                this.namaPemain = ""; // State baru untuk Profil
+
+                // Konfigurasi Audio
+                this.elemenBGM = document.getElementById('bg-music');
+                this.elemenBGM.volume = 0.3; // Volume sedang agar tidak kaget
+                this.musikMenyala = false; 
+
+                // Elemen DOM Menu
+                this.layarMenu = document.getElementById('menu-screen');
+                this.tombolKategori = document.querySelectorAll('.cat-btn');
+                this.inputNama = document.getElementById('player-name');
+                this.tombolSuara = document.getElementById('sound-toggle');
+
+                // Elemen DOM Game
+                this.layarGame = document.getElementById('game-screen');
+                this.judulKategori = document.getElementById('judul-kategori');
+                this.teksSapaan = document.getElementById('greeting-text');
+                this.elemenGambar = document.getElementById('image-box');
+                this.elemenPilihan = document.getElementById('options');
+                this.elemenFeedback = document.getElementById('feedback');
+                this.tombolLanjut = document.getElementById('next-btn');
+                this.elemenProgress = document.getElementById('progress-bar');
+                this.tombolKembali = document.getElementById('back-btn');
+
+                this.initEvents();
+            }
+
+            initEvents() {
+                // Event kategori
+                this.tombolKategori.forEach(tombol => {
+                    tombol.addEventListener('click', (e) => {
+                        const kategori = e.currentTarget.getAttribute('data-kategori');
+                        const namaKategori = e.currentTarget.innerText;
+                        this.mulaiPermainan(kategori, namaKategori);
+                    });
+                });
+
+                this.tombolKembali.addEventListener('click', () => this.tampilkanMenu());
+                this.tombolLanjut.addEventListener('click', () => this.soalSelanjutnya());
+                
+                // Event pengaturan musik
+                this.tombolSuara.addEventListener('click', () => this.toggleMusik());
+            }
+
+            // Method baru untuk mengatur musik
+            toggleMusik() {
+                if (this.musikMenyala) {
+                    this.elemenBGM.pause();
+                    this.tombolSuara.innerText = "🔇";
+                    this.musikMenyala = false;
+                } else {
+                    this.elemenBGM.play().catch(e => console.log("Autoplay diblokir browser"));
+                    this.tombolSuara.innerText = "🔊";
+                    this.musikMenyala = true;
+                }
+            }
+
+            // Method baru untuk Text-to-Speech (Membaca nama tebakan)
+            ucapkanSuara(teks) {
+                // Mengecek apakah browser mendukung Web Speech API
+                if ('speechSynthesis' in window) {
+                    const ucapan = new SpeechSynthesisUtterance(teks);
+                    ucapan.lang = 'id-ID'; // Logat Indonesia
+                    ucapan.rate = 0.9; // Diperlambat sedikit agar jelas didengar anak
+                    ucapan.pitch = 1.1; // Nada sedikit ditinggikan agar lebih ceria
+                    window.speechSynthesis.speak(ucapan);
+                }
+            }
+
+            tampilkanMenu() {
+                this.layarGame.classList.add('hidden');
+                this.layarMenu.classList.remove('hidden');
+                this.tombolLanjut.onclick = null;
+            }
+
+            mulaiPermainan(kategoriKey, namaKategori) {
+                // Set profil pemain
+                this.namaPemain = this.inputNama.value.trim() || "Sobat";
+                this.teksSapaan.innerText = `Ayo tebak, ${this.namaPemain}! ✨`;
+
+                // Mulai musik otomatis jika belum pernah diaktifkan (browser policy membutuhkan interaksi user)
+                if (!this.musikMenyala) {
+                    this.toggleMusik();
+                }
+
+                this.soalAktif = this.database[kategoriKey];
+                this.judulKategori.innerText = `Kategori: ${namaKategori}`;
+                this.indeksSaatIni = 0;
+                this.skor = 0;
+                this.tombolLanjut.innerText = "Selanjutnya ➔";
+
+                this.layarMenu.classList.add('hidden');
+                this.layarGame.classList.remove('hidden');
+
+                this.muatSoal();
+            }
+
+            perbaruiProgres() {
+                const persentase = (this.indeksSaatIni / this.soalAktif.length) * 100;
+                this.elemenProgress.style.width = `${persentase}%`;
+            }
+
+            muatSoal() {
+                this.perbaruiProgres();
+                
+                const soal = this.soalAktif[this.indeksSaatIni];
+                this.elemenGambar.innerHTML = soal.gambar;
+                
+                this.elemenGambar.style.animation = 'none';
+                setTimeout(() => this.elemenGambar.style.animation = 'float 3.5s ease-in-out infinite', 10);
+
+                this.elemenPilihan.innerHTML = '';
+                this.elemenFeedback.className = 'feedback';
+                this.elemenFeedback.innerHTML = '';
+                this.tombolLanjut.style.display = 'none';
+
+                const pilihanAcak = [...soal.pilihan].sort(() => Math.random() - 0.5);
+
+                pilihanAcak.forEach(pilihan => {
+                    const tombol = document.createElement('button');
+                    tombol.classList.add('option-btn');
+                    tombol.innerText = pilihan;
+                    tombol.addEventListener('click', () => this.cekJawaban(pilihan, tombol));
+                    this.elemenPilihan.appendChild(tombol);
+                });
+            }
+
+            cekJawaban(jawabanDipilih, tombolElemen) {
+                const soal = this.soalAktif[this.indeksSaatIni];
+                const semuaTombol = this.elemenPilihan.querySelectorAll('button');
+                
+                semuaTombol.forEach(btn => btn.disabled = true);
+
+                if (jawabanDipilih === soal.jawabanBenar) {
+                    this.skor++;
+                    this.elemenFeedback.innerText = "Yey! Benar! 🎉";
+                    this.elemenFeedback.className = 'feedback show correct-text';
+                    tombolElemen.classList.add('btn-correct');
+                    
+                    // Panggil voiceover saat anak menjawab benar
+                    this.ucapkanSuara(soal.jawabanBenar);
+
+                } else {
+                    this.elemenFeedback.innerText = "Yah, Salah! 😅";
+                    this.elemenFeedback.className = 'feedback show wrong-text';
+                    tombolElemen.classList.add('btn-wrong');
+                    
+                    semuaTombol.forEach(btn => {
+                        if (btn.innerText === soal.jawabanBenar) {
+                            btn.classList.add('btn-correct');
+                        }
+                    });
+
+                    // Tetap panggil voiceover agar anak tahu jawaban yang benar
+                    this.ucapkanSuara(soal.jawabanBenar);
+                }
+
+                this.tombolLanjut.style.display = 'block';
+            }
+
+            soalSelanjutnya() {
+                this.indeksSaatIni++;
+                if (this.indeksSaatIni < this.soalAktif.length) {
+                    this.muatSoal();
+                } else {
+                    this.tampilkanHasilAkhir();
+                }
+            }
+
+            tampilkanHasilAkhir() {
+                this.elemenProgress.style.width = '100%';
+                this.elemenGambar.innerHTML = "🏆";
+                this.elemenGambar.style.animation = "pop 1s infinite alternate";
+                
+                this.elemenPilihan.innerHTML = `
+                    <h2 style="grid-column: span 2; color: #2c3e50; margin-bottom: 0;">Kerja Bagus, ${this.namaPemain}!</h2>
+                    <h3 style="grid-column: span 2; color: #4facfe; margin-top: 5px;">Skor: ${this.skor} dari ${this.soalAktif.length}</h3>
+                `;
+                
+                this.elemenFeedback.className = 'feedback';
+                this.tombolLanjut.innerText = "Ulang Kategori 🔄";
+                
+                // Ucapkan selamat
+                this.ucapkanSuara(`Selesai! Skor kamu ${this.skor}`);
+
+                this.tombolLanjut.onclick = () => {
+                    this.tombolLanjut.onclick = null;
+                    this.indeksSaatIni = 0;
+                    this.skor = 0;
+                    this.tombolLanjut.innerText = "Selanjutnya ➔";
+                    this.muatSoal();
+                };
+            }
+        }
+
+        // Inisialisasi Game
+        const aplikasiGame = new GameTebakGambar(databaseSoal);
+
+    </script>
+</body>
+</html>
